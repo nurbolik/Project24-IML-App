@@ -15,8 +15,15 @@ Pipeline** that accepts exactly this raw DataFrame and returns one predicted G3.
    - one-hot `Mjob`, `Fjob`, `reason`, `guardian` with `drop_first=True`;
    - add `parent_edu = (Medu + Fedu) / 2`, `total_alcohol = Dalc + Walc`,
      `is_repeater = (failures > 0)` as int;
-   - `StandardScaler` on the 15 numeric columns, fitted on train only;
+   - `StandardScaler` on **all 42 encoded columns**, fitted on train only;
    - `SVR(kernel="rbf", C=1.0, epsilon=0.1)`.
+
+   Important: in Week 3 the model was `make_pipeline(StandardScaler(), SVR(...))`,
+   so the scaler was applied to all 42 columns of the Week-2 export (the 15 numeric
+   ones were already scaled, the dummies were 0/1). Scaling all 42 features in the
+   deployment pipeline reproduces the reported numbers exactly. Scaling only the 15
+   numeric ones gives RMSE 2.8597 instead of 2.8088 — checked, do not do that.
+   `check_model.py` verifies this automatically.
 3. **No retraining in the app** — `app.py` only loads `model.joblib` and predicts.
 4. Saved with the same library versions as `requirements.txt`:
    scikit-learn 1.9.1, pandas 2.3.3, numpy 2.5.3, joblib 1.6.0.
