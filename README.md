@@ -1,5 +1,7 @@
 # Student Final Grade Predictor — Project 24
 
+**Live app:** https://project24-grade-predictor.streamlit.app/
+
 Streamlit web app that predicts a student's final grade (G3, 0–20) in the
 Portuguese language course from study habits, family background and school history.
 The saved model is a **Support Vector Regression (RBF kernel)** with the same
