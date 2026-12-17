@@ -3,7 +3,8 @@
 Streamlit web app that predicts a student's final grade (G3, 0–20) in the
 Portuguese language course from study habits, family background and school history.
 The saved model is a **Support Vector Regression (RBF kernel)** with the same
-preprocessing used in our Week 2 notebook.
+preprocessing used in our Week 2 notebook; it does not retrain, it only loads
+`model.joblib`.
 
 ## Run locally
 
@@ -18,11 +19,15 @@ Open the shown address in a browser. The app needs `model.joblib` in the same fo
 
 | File | Purpose |
 |---|---|
-| `app.py` | Streamlit UI: inputs, Predict button, result |
+| `app.py` | Streamlit UI: 30 inputs, two demo presets, Predict button, result |
+| `preprocessing.py` | Encoder/feature-engineering transformer used inside the Pipeline |
+| `train_model.py` | Rebuilds `model.joblib` from `student-por.csv` (same split, same SVR) |
 | `model.joblib` | Trained scikit-learn Pipeline (raw inputs → 42 features → SVR) |
 | `requirements.txt` | Pinned library versions |
-| `MODEL_CONTRACT.md` | Exact input contract for the modelling notebook |
 | `check_model.py` | Verifies the saved model reproduces our reported metrics |
+| `tests/test_model.py` | pytest checks: output range, shape, edge values, single-row = batch, metrics |
+| `MODEL_CONTRACT.md` | Input contract: 30 raw columns, defaults, preprocessing chain |
+| `student-por.csv` | Dataset (also used by `train_model.py` and `check_model.py`) |
 
 ## Model
 
@@ -44,14 +49,31 @@ Preprocessing: 13 binary mappings, one-hot for Mjob/Fjob/reason/guardian
 `is_repeater`), `StandardScaler` fitted on the training rows only.
 G1 and G2 are excluded on purpose.
 
+Two demo presets are built into the app (buttons above the form):
+- **Example 1** — a student with no failed classes → prediction 14.5
+- **Example 2** — a student with two past failures, low study time → prediction 8.9
+
+## Checks
+
+```bash
+python check_model.py     # prints 2.8088 / 2.0483 / 0.1910 and OK
+python -m pytest -q       # 5 passed
+```
+
+`tests/test_model.py` also checks that a single-row prediction equals the same row
+predicted inside a batch. This caught a real bug: `pd.get_dummies(drop_first=True)`
+drops the first category seen in the batch, so a one-row input was encoded
+differently; the app always predicts one row at a time. The fix is fixed category
+orders in `preprocessing.NOMINAL_CATEGORIES`.
+
 ## Team 24
 
-| Member | Role |
+| Member | Contribution |
 |---|---|
-| Abu Nurbol | Lead, EDA, app, deployment |
-| Abdimanap Nurzhan | Modelling, saved model |
-| Abdikarim Dosbol | Inputs, demo examples |
-| Tursyn Akhad | Demo script, Q&A |
+| Abu Nurbol | Lead, EDA, app, deployment, final submission |
+| Abdimanap Nurzhan | Modelling, cross-validation, error analysis |
+| Abdikarim Dosbol | Report, demo examples, inputs |
+| Tursyn Akhad | Presentation, demo script, Q&A |
 
 ## Deploy (Streamlit Community Cloud)
 

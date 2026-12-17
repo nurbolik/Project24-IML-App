@@ -58,6 +58,16 @@ def test_edge_values_do_not_crash(model):
     assert np.isfinite(pred).all()
 
 
+def test_one_row_prediction_matches_batch(model):
+    # The app predicts one row at a time: one-hot with drop_first must be the same
+    # as for a batch, otherwise a single input gets a different prediction.
+    df = pd.read_csv("student-por.csv", sep=";")
+    x = df[RAW_COLUMNS].tail(20)
+    batch = np.asarray(model.predict(x), dtype=float)
+    single = np.array([float(model.predict(x.iloc[[i]])[0]) for i in range(len(x))])
+    assert np.allclose(batch, single, atol=1e-6)
+
+
 def test_metrics_match_the_report(model):
     from sklearn.model_selection import train_test_split
     from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
