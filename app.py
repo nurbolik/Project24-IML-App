@@ -73,6 +73,25 @@ st.markdown(
     .stButton > button { border-radius: 10px; font-weight: 600; }
     .stAlert { border-radius: 12px; }
     div[data-baseweb="select"] > div { border-radius: 10px; }
+
+    .verdict {
+        border-radius: 12px;
+        padding: 10px 14px;
+        margin: 8px 0 4px 0;
+        font-size: 1.0rem;
+        line-height: 1.35;
+    }
+    .verdict.ok { background: #eef5ff; border-left: 4px solid #1f5fbf; color: #0b2a5b; }
+    .verdict.low { background: #fff4e8; border-left: 4px solid #d97706; color: #5a3200; }
+
+    .wi { margin: 6px 0 2px 0; }
+    .wi-row { display: flex; align-items: center; gap: 10px; margin: 5px 0; font-size: 0.92rem; }
+    .wi-val { width: 2.2rem; text-align: right; color: #1b2b46; }
+    .wi-bar-wrap { flex: 1; background: #eaf2ff; height: 18px; border-radius: 9px; overflow: hidden; }
+    .wi-bar { height: 100%; background: #7fb0ee; border-radius: 9px; }
+    .wi-row.current .wi-bar { background: #1f5fbf; }
+    .wi-row.current .wi-val { font-weight: 700; color: #0b2a5b; }
+    .wi-num { width: 2.6rem; font-weight: 600; color: #0b2a5b; text-align: right; }
     </style>
     """,
     unsafe_allow_html=True,
@@ -168,10 +187,14 @@ btn1, btn2 = st.columns(2)
 if btn1.button("Example 1: no failed classes", use_container_width=True):
     for _key, _value in EXAMPLE_1.items():
         st.session_state["in_" + _key] = _value
+    st.session_state.pop("pred_row", None)
+    st.session_state.pop("pred_value", None)
     st.rerun()
 if btn2.button("Example 2: failed twice, low study time", use_container_width=True):
     for _key, _value in EXAMPLE_2.items():
         st.session_state["in_" + _key] = _value
+    st.session_state.pop("pred_row", None)
+    st.session_state.pop("pred_value", None)
     st.rerun()
 
 # ---------------------------------------------------------------- inputs
@@ -303,10 +326,28 @@ with st.expander("More details (optional)"):
                   help="Current health status: 1 = very bad, 5 = very good.")
 
 # ---------------------------------------------------------------- predict
+WHATIF_LABELS = {
+    "failures": "Past class failures (0-3)",
+    "studytime": "Weekly study time (1-4)",
+    "absences": "School absences (0-32)",
+    "goout": "Going out with friends (1-5)",
+}
+WHATIF_VALUES = {
+    "failures": [0, 1, 2, 3],
+    "studytime": [1, 2, 3, 4],
+    "absences": [0, 2, 4, 6, 8, 12, 20, 32],
+    "goout": [1, 2, 3, 4, 5],
+}
+
+
+def current_row():
+    return {col: st.session_state["in_" + col] for col in RAW_COLUMNS}
+
+
 predict_clicked = st.button("Predict", type="primary")
 
 if predict_clicked:
-    row = {col: st.session_state["in_" + col] for col in RAW_COLUMNS}
+    row = current_row()
     x = pd.DataFrame([row], columns=RAW_COLUMNS)
 
     try:
@@ -314,13 +355,74 @@ if predict_clicked:
     except Exception as exc:
         st.error(f"Prediction failed: {exc}")
     else:
-        prediction = max(0.0, min(20.0, prediction))
-        st.success(f"Predicted final grade (G3): **{prediction:.1f}** out of 20")
-        st.caption(
-            "The model is a Support Vector Regression with an RBF kernel. "
-            "On our test set it is off by about 2 grade points on average "
-            "(MAE 2.05, RMSE 2.81, R² 0.19), so treat the value as an estimate, not a decision."
+        # Keep the result across reruns (e.g. when the what-if selector changes).
+        st.session_state["pred_row"] = row
+        st.session_state["pred_value"] = prediction
+
+saved_row = st.session_state.get("pred_row")
+if saved_row is not None and saved_row != current_row():
+    # Inputs changed after the prediction - the old result is no longer valid.
+    st.session_state.pop("pred_row", None)
+    st.session_state.pop("pred_value", None)
+    saved_row = None
+
+if saved_row is not None:
+    prediction = st.session_state["pred_value"]
+    shown = max(0.0, min(20.0, prediction))
+    st.success(f"Predicted final grade (G3): **{shown:.1f}** out of 20")
+
+    if prediction < 10:
+        st.markdown(
+            '<div class="verdict low"><b>Below the usual pass mark of 10.</b> '
+            "This student may need support.</div>",
+            unsafe_allow_html=True,
         )
+    else:
+        st.markdown(
+            '<div class="verdict ok"><b>At or above the usual pass mark of 10.</b></div>',
+            unsafe_allow_html=True,
+        )
+
+    st.caption(
+        "The model is a Support Vector Regression with an RBF kernel. "
+        "On our test set it is off by about 2 grade points on average "
+        "(MAE 2.05, RMSE 2.81, R² 0.19), so treat the value as an estimate, not a decision."
+    )
+
+    st.markdown("#### What if ...?")
+    st.caption(
+        "Same student, only one field changed, all other inputs stay the same. "
+        "The model is not refitted - this is what it would predict for each value."
+    )
+    whatif_field = st.selectbox(
+        "Change one input and see how the prediction moves",
+        options=list(WHATIF_VALUES.keys()),
+        format_func=lambda f: WHATIF_LABELS[f],
+        key="whatif_field",
+    )
+
+    variants = []
+    for value in WHATIF_VALUES[whatif_field]:
+        variant = dict(saved_row)
+        variant[whatif_field] = value
+        variants.append(variant)
+
+    whatif_preds = model.predict(pd.DataFrame(variants, columns=RAW_COLUMNS))
+    current_value = saved_row[whatif_field]
+
+    rows_html = ""
+    for value, pred in zip(WHATIF_VALUES[whatif_field], whatif_preds):
+        width = max(2, min(100, float(pred) / 20 * 100))
+        current = " current" if value == current_value else ""
+        rows_html += (
+            f'<div class="wi-row{current}">'
+            f'<div class="wi-val">{value}</div>'
+            f'<div class="wi-bar-wrap"><div class="wi-bar" style="width:{width:.0f}%"></div></div>'
+            f'<div class="wi-num">{float(pred):.1f}</div>'
+            f"</div>"
+        )
+    st.markdown(f'<div class="wi">{rows_html}</div>', unsafe_allow_html=True)
+    st.caption("The darker row is the value you entered. Higher is better; the bar is on the 0-20 scale.")
 
 # ---------------------------------------------------------------- about
 with st.expander("About the model"):
