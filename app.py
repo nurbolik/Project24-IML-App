@@ -134,11 +134,16 @@ TRAVEL_LABELS = {1: "Under 15 min", 2: "15-30 min", 3: "30-60 min", 4: "Over 1 h
 SCALE_LABELS = {1: "1 - very low", 2: "2 - low", 3: "3 - medium", 4: "4 - high", 5: "5 - very high"}
 
 with col1:
-    st.selectbox("School", ["GP", "MS"], key="in_school", format_func=lambda v: label(v, SCHOOL_LABELS))
-    st.selectbox("Sex", ["F", "M"], key="in_sex", format_func=lambda v: label(v, SEX_LABELS))
-    st.number_input("Age", min_value=15, max_value=22, step=1, key="in_age")
-    st.slider("Mother's education (0 = none ... 4 = higher)", 0, 4, key="in_Medu")
-    st.slider("Father's education (0 = none ... 4 = higher)", 0, 4, key="in_Fedu")
+    st.selectbox("School", ["GP", "MS"], key="in_school", format_func=lambda v: label(v, SCHOOL_LABELS),
+                 help="The two schools in the dataset: GP = Gabriel Pereira, MS = Mousinho da Silveira.")
+    st.selectbox("Sex", ["F", "M"], key="in_sex", format_func=lambda v: label(v, SEX_LABELS),
+                 help="Female (F) or male (M).")
+    st.number_input("Age", min_value=15, max_value=22, step=1, key="in_age",
+                    help="Student's age in years. In the dataset it ranges from 15 to 22.")
+    st.slider("Mother's education (0 = none ... 4 = higher)", 0, 4, key="in_Medu",
+              help="0 = no education, 1 = primary, 2 = 5th-9th grade, 3 = secondary, 4 = higher education.")
+    st.slider("Father's education (0 = none ... 4 = higher)", 0, 4, key="in_Fedu",
+              help="0 = no education, 1 = primary, 2 = 5th-9th grade, 3 = secondary, 4 = higher education.")
 
 with col2:
     st.selectbox(
@@ -151,50 +156,77 @@ with col2:
             3: "3 - 5 to 10 hours",
             4: "4 - more than 10 hours",
         }[v],
+        help="Self-reported weekly study time: 1 = under 2 hours, 2 = 2-5 hours, "
+             "3 = 5-10 hours, 4 = more than 10 hours.",
     )
-    st.slider("Past class failures", 0, 3, key="in_failures")
-    st.number_input("School absences", min_value=0, max_value=32, step=1, key="in_absences")
+    st.slider("Past class failures", 0, 3, key="in_failures",
+              help="How many classes the student failed before. 0 = never failed a class.")
+    st.number_input("School absences", min_value=0, max_value=32, step=1, key="in_absences",
+                    help="Number of school absences during the year.")
     st.selectbox("Plans to take higher education", ["yes", "no"], key="in_higher",
-                 format_func=lambda v: label(v, YESNO_LABELS))
-    st.slider("Going out with friends (1 = very low ... 5 = very high)", 1, 5, key="in_goout")
+                 format_func=lambda v: label(v, YESNO_LABELS),
+                 help="Does the student plan to study at a higher level after this course?")
+    st.slider("Going out with friends (1 = very low ... 5 = very high)", 1, 5, key="in_goout",
+              help="How often the student goes out with friends: 1 = very low, 5 = very high.")
 
 with st.expander("More details (optional)"):
     c1, c2, c3 = st.columns(3)
     with c1:
-        st.selectbox("Address", ["U", "R"], key="in_address", format_func=lambda v: label(v, ADDRESS_LABELS))
-        st.selectbox("Family size", ["GT3", "LE3"], key="in_famsize", format_func=lambda v: label(v, FAMSIZE_LABELS))
+        st.selectbox("Address", ["U", "R"], key="in_address", format_func=lambda v: label(v, ADDRESS_LABELS),
+                     help="U = urban (city), R = rural.")
+        st.selectbox("Family size", ["GT3", "LE3"], key="in_famsize", format_func=lambda v: label(v, FAMSIZE_LABELS),
+                     help="GT3 = more than 3 people in the family; LE3 = 3 people or fewer.")
         st.selectbox("Parents' cohabitation status", ["T", "A"], key="in_Pstatus",
-                     format_func=lambda v: label(v, PSTATUS_LABELS))
+                     format_func=lambda v: label(v, PSTATUS_LABELS),
+                     help="T = parents living together, A = parents living apart.")
         st.selectbox("Mother's job", ["at_home", "health", "other", "services", "teacher"], key="in_Mjob",
-                     format_func=lambda v: label(v, JOB_LABELS))
+                     format_func=lambda v: label(v, JOB_LABELS),
+                     help="Mother's job category: at home, health care, services, teacher or other.")
         st.selectbox("Father's job", ["at_home", "health", "other", "services", "teacher"], key="in_Fjob",
-                     format_func=lambda v: label(v, JOB_LABELS))
+                     format_func=lambda v: label(v, JOB_LABELS),
+                     help="Father's job category: at home, health care, services, teacher or other.")
         st.selectbox("Reason for choosing the school", ["course", "home", "other", "reputation"], key="in_reason",
-                     format_func=lambda v: label(v, REASON_LABELS))
+                     format_func=lambda v: label(v, REASON_LABELS),
+                     help="Why the student chose this school: course preference, close to home, "
+                          "school reputation or other.")
         st.selectbox("Guardian", ["father", "mother", "other"], key="in_guardian",
-                     format_func=lambda v: label(v, GUARDIAN_LABELS))
+                     format_func=lambda v: label(v, GUARDIAN_LABELS),
+                     help="The student's main guardian: father, mother or other.")
     with c2:
-        st.slider("Travel time to school (1 = under 15 min ... 4 = over 1 hour)", 1, 4, key="in_traveltime")
+        st.slider("Travel time to school (1 = under 15 min ... 4 = over 1 hour)", 1, 4, key="in_traveltime",
+                  help="1 = under 15 min, 2 = 15-30 min, 3 = 30-60 min, 4 = over 1 hour.")
         st.selectbox("Extra school support", ["no", "yes"], key="in_schoolsup",
-                     format_func=lambda v: label(v, YESNO_LABELS))
+                     format_func=lambda v: label(v, YESNO_LABELS),
+                     help="Does the school provide extra educational support?")
         st.selectbox("Family support", ["yes", "no"], key="in_famsup",
-                     format_func=lambda v: label(v, YESNO_LABELS))
+                     format_func=lambda v: label(v, YESNO_LABELS),
+                     help="Does the family provide educational support?")
         st.selectbox("Paid classes", ["no", "yes"], key="in_paid",
-                     format_func=lambda v: label(v, YESNO_LABELS))
+                     format_func=lambda v: label(v, YESNO_LABELS),
+                     help="Takes extra paid classes for this subject?")
         st.selectbox("Extra-curricular activities", ["no", "yes"], key="in_activities",
-                     format_func=lambda v: label(v, YESNO_LABELS))
+                     format_func=lambda v: label(v, YESNO_LABELS),
+                     help="Takes extra-curricular activities?")
         st.selectbox("Attended nursery", ["yes", "no"], key="in_nursery",
-                     format_func=lambda v: label(v, YESNO_LABELS))
+                     format_func=lambda v: label(v, YESNO_LABELS),
+                     help="Attended a nursery school?")
         st.selectbox("Internet at home", ["yes", "no"], key="in_internet",
-                     format_func=lambda v: label(v, YESNO_LABELS))
+                     format_func=lambda v: label(v, YESNO_LABELS),
+                     help="Internet access at home?")
     with c3:
         st.selectbox("In a romantic relationship", ["no", "yes"], key="in_romantic",
-                     format_func=lambda v: label(v, YESNO_LABELS))
-        st.slider("Family relationship quality (1 = very bad ... 5 = excellent)", 1, 5, key="in_famrel")
-        st.slider("Free time after school (1 = very low ... 5 = very high)", 1, 5, key="in_freetime")
-        st.slider("Weekday alcohol consumption (1 = very low ... 5 = very high)", 1, 5, key="in_Dalc")
-        st.slider("Weekend alcohol consumption (1 = very low ... 5 = very high)", 1, 5, key="in_Walc")
-        st.slider("Current health (1 = very bad ... 5 = very good)", 1, 5, key="in_health")
+                     format_func=lambda v: label(v, YESNO_LABELS),
+                     help="Is the student in a romantic relationship?")
+        st.slider("Family relationship quality (1 = very bad ... 5 = excellent)", 1, 5, key="in_famrel",
+                  help="Quality of family relationships: 1 = very bad, 5 = excellent.")
+        st.slider("Free time after school (1 = very low ... 5 = very high)", 1, 5, key="in_freetime",
+                  help="How much free time the student has after school: 1 = very low, 5 = very high.")
+        st.slider("Weekday alcohol consumption (1 = very low ... 5 = very high)", 1, 5, key="in_Dalc",
+                  help="Workday alcohol consumption: 1 = very low, 5 = very high.")
+        st.slider("Weekend alcohol consumption (1 = very low ... 5 = very high)", 1, 5, key="in_Walc",
+                  help="Weekend alcohol consumption: 1 = very low, 5 = very high.")
+        st.slider("Current health (1 = very bad ... 5 = very good)", 1, 5, key="in_health",
+                  help="Current health status: 1 = very bad, 5 = very good.")
 
 # ---------------------------------------------------------------- predict
 predict_clicked = st.button("Predict", type="primary")
