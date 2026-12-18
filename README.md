@@ -55,6 +55,16 @@ Two demo presets are built into the app (buttons above the form):
 - **Example 1** — a student with no failed classes → prediction 14.5
 - **Example 2** — a student with two past failures, low study time → prediction 8.9
 
+## After a prediction
+
+- **Pass-mark verdict** — below 10 the app shows "Below the usual pass mark of 10.
+  This student may need support.", otherwise "At or above the usual pass mark of 10."
+  (The prediction is a screening signal, not a decision.)
+- **What-if view** — choose one field (`failures`, `studytime`, `absences`, `goout`)
+  and the app shows the prediction for each value of that field while every other
+  input stays the same. The model is not refitted; the same `model.predict` is
+  called on a few modified rows. The value you entered is highlighted.
+
 ## Checks
 
 ```bash
