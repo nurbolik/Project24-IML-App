@@ -16,6 +16,68 @@ st.set_page_config(
     layout="centered",
 )
 
+# White and blue theme: colours come from .streamlit/config.toml, these rules
+# only add the hero band, rounded cards and a few small spacing fixes.
+st.markdown(
+    """
+    <style>
+    .block-container { max-width: 980px; padding-top: 2.0rem; padding-bottom: 3rem; }
+
+    .hero {
+        background: linear-gradient(120deg, #0b2a5b 0%, #1f5fbf 58%, #3b82f6 100%);
+        border-radius: 18px;
+        padding: 30px 34px 26px 34px;
+        color: #ffffff;
+        box-shadow: 0 10px 26px rgba(15, 60, 140, 0.18);
+        margin-bottom: 20px;
+    }
+    .hero .kicker {
+        font-size: 0.76rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        opacity: 0.85;
+        margin-bottom: 6px;
+    }
+    .hero h1 {
+        color: #ffffff !important;
+        font-size: 2.05rem !important;
+        font-weight: 700 !important;
+        margin: 0 0 8px 0 !important;
+        padding: 0 !important;
+        line-height: 1.15;
+    }
+    .hero p {
+        color: #e6efff;
+        font-size: 1.0rem;
+        margin: 0;
+        max-width: 780px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .chip {
+        background: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.32);
+        border-radius: 999px;
+        padding: 3px 11px;
+        font-size: 0.8rem;
+    }
+
+    h2, h3 { color: #0b2a5b; }
+
+    [data-testid="stExpander"] {
+        border: 1px solid #d6e4ff;
+        border-radius: 12px;
+        background: #f8fbff;
+    }
+    [data-testid="stExpander"] summary { font-weight: 600; color: #0b2a5b; }
+
+    .stButton > button { border-radius: 10px; font-weight: 600; }
+    .stAlert { border-radius: 12px; }
+    div[data-baseweb="select"] > div { border-radius: 10px; }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 MODEL_PATH = "model.joblib"
 
 # Raw columns exactly as they appear in student-por.csv, in the same order.
@@ -68,11 +130,23 @@ def load_model():
 for _key, _value in DEFAULTS.items():
     st.session_state.setdefault("in_" + _key, _value)
 
-st.title("Student Final Grade Predictor")
-st.write(
-    "This app predicts a student's final grade in the Portuguese language course "
-    "(a score from 0 to 20) from study habits, family background and school history. "
-    "Earlier grades are not used, so the prediction can be made early in the year."
+st.markdown(
+    """
+    <div class="hero">
+      <div class="kicker">Introduction to Machine Learning &middot; Project 24</div>
+      <h1>Student Final Grade Predictor</h1>
+      <p>This app predicts a student's final grade in the Portuguese language course
+      (a score from 0 to 20) from study habits, family background and school history.
+      Earlier grades are not used, so the prediction can be made early in the year.</p>
+      <div class="chips">
+        <span class="chip">649 students &middot; 2 schools</span>
+        <span class="chip">42 features</span>
+        <span class="chip">SVR &middot; RBF kernel</span>
+        <span class="chip">MAE 2.05 &middot; RMSE 2.81 &middot; R&sup2; 0.19</span>
+      </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
 )
 
 if not os.path.exists(MODEL_PATH):
